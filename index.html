@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Purplle Store Intelligence — Brigade Road, Bangalore</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;--bg2:#111118;--card:#16161f;--card-h:#1c1c28;
+  --border:#2a2a3a;--border2:#1e1e2a;
+  --purple:#7c3aed;--purple-l:#9d5cf6;--purple-d:#3b1c6e;
+  --pink:#ec4899;--pink-l:#f472b6;--pink-d:#6b1f42;
+  --text:#f0f0f8;--text2:#8888aa;--text3:#4a4a66;
+  --green:#10b981;--green-d:#064e3b;
+  --amber:#f59e0b;--amber-d:#451a03;
+  --red:#ef4444;--red-d:#450a0a;
+  --blue:#3b82f6;--blue-d:#1e3a5f;
+  --r:12px;--r-sm:8px;
+  --shadow:0 4px 24px rgba(0,0,0,.4);
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;line-height:1.5;overflow-x:hidden}
+body{display:flex;flex-direction:column}
+
+/* ── HEADER ── */
+.header{position:sticky;top:0;z-index:100;background:rgba(10,10,15,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 24px;height:56px;display:flex;align-items:center;gap:16px;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:800;background:linear-gradient(135deg,var(--purple-l),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.logo span{font-size:22px}
+.store-info{display:flex;flex-direction:column;line-height:1.2}
+.store-name{font-size:13px;font-weight:600;color:var(--text)}
+.store-name strong{color:var(--text)}
+.store-sub{font-size:11px;color:var(--text2)}
+.store-id{background:rgba(124,58,237,.2);border:1px solid rgba(124,58,237,.4);color:var(--purple-l);border-radius:6px;padding:3px 10px;font-size:12px;font-weight:600}
+.header-center{flex:1;display:flex;justify-content:center}
+.live-clock{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:500;color:var(--text);letter-spacing:2px}
+.header-right{display:flex;align-items:center;gap:12px}
+.live-pill{display:flex;align-items:center;gap:6px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:600;color:var(--green)}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse-dot 1.8s ease-in-out infinite}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.replay-btn{background:linear-gradient(135deg,var(--purple),var(--pink));border:none;border-radius:8px;padding:7px 16px;color:#fff;font-size:12px;font-weight:600;cursor:pointer;transition:opacity .2s}
+.replay-btn:hover{opacity:.85}
+
+/* ── MAIN ── */
+.main{flex:1;padding:20px 24px;display:flex;flex-direction:column;gap:16px;overflow-y:auto}
+
+/* ── KPI CARDS ── */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;position:relative;overflow:hidden;transition:border-color .2s}
+.kpi-card:hover{border-color:var(--purple)}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.kpi-label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text2)}
+.kpi-icon{font-size:20px;opacity:.6}
+.kpi-value{font-size:38px;font-weight:800;line-height:1;margin-bottom:8px}
+.kpi-sub{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2)}
+.kpi-badge{border-radius:4px;padding:2px 8px;font-size:11px;font-weight:600}
+.badge-green{background:var(--green-d);color:var(--green)}
+.badge-amber{background:var(--amber-d);color:var(--amber)}
+.badge-red{background:var(--red-d);color:var(--red)}
+.kpi-ghost{position:absolute;right:-10px;bottom:-10px;font-size:64px;opacity:.04;pointer-events:none}
+
+/* ── MID ROW ── */
+.mid-row{display:grid;grid-template-columns:2fr 3fr;gap:12px}
+
+/* ── FUNNEL ── */
+.panel{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px}
+.panel-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.panel-sub{font-size:12px;color:var(--text2);margin-bottom:16px}
+.funnel-stage{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.funnel-label{width:95px;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--text2);letter-spacing:.05em;text-align:right;flex-shrink:0}
+.funnel-bar-wrap{flex:1;height:32px;background:var(--bg2);border-radius:6px;overflow:hidden}
+.funnel-bar{height:100%;border-radius:6px;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;font-size:14px;font-weight:700;color:#fff;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.funnel-dropoff{font-size:10px;color:var(--red);font-weight:600;width:80px;flex-shrink:0;display:flex;align-items:center;gap:3px}
+.funnel-chart-wrap{margin-top:14px;height:120px}
+
+/* ── HEATMAP ── */
+.heatmap-legend{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.heatmap-legend span{font-size:11px;color:var(--text2)}
+.legend-bar{flex:1;height:8px;border-radius:4px;background:linear-gradient(to right,#2d1b69,#7c3aed,#ec4899,#f472b6)}
+.zone-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.zone-card{background:var(--bg2);border-radius:var(--r-sm);padding:12px;position:relative;overflow:hidden;cursor:default;transition:transform .15s}
+.zone-card:hover{transform:scale(1.02)}
+.zone-card.low-conf{border:1.5px dashed rgba(245,158,11,.4)}
+.zone-name{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;position:relative;z-index:1}
+.zone-visits{font-size:18px;font-weight:800;line-height:1;position:relative;z-index:1}
+.zone-visits-label{font-size:10px;color:rgba(255,255,255,.55);position:relative;z-index:1}
+.zone-dwell{font-size:10px;color:rgba(255,255,255,.55);margin-top:4px;position:relative;z-index:1}
+.zone-heat-bg{position:absolute;inset:0;opacity:.35;border-radius:var(--r-sm)}
+.zone-score-dot{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;z-index:1}
+.zone-warn{position:absolute;bottom:6px;right:8px;font-size:12px;z-index:1}
+
+/* ── BOTTOM ROW ── */
+.bottom-row{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+
+/* ── EVENTS FEED ── */
+.events-list{max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:0;padding-right:4px}
+.events-list::-webkit-scrollbar{width:4px}
+.events-list::-webkit-scrollbar-track{background:var(--bg2);border-radius:2px}
+.events-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.event-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border2);animation:slide-in .35s ease-out}
+@keyframes slide-in{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+.event-icon{font-size:14px;width:20px;text-align:center;flex-shrink:0}
+.event-type{font-size:11px;font-weight:700;width:95px;flex-shrink:0}
+.event-vid{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--purple-l);width:72px;flex-shrink:0}
+.event-zone{font-size:11px;color:var(--text2);flex:1}
+.event-time{font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-left:auto}
+.feed-live{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--green)}
+
+/* ── ANOMALIES + HEALTH ── */
+.anomaly-card{background:var(--bg2);border-radius:var(--r-sm);padding:12px;margin-bottom:8px;border-left:3px solid transparent}
+.anomaly-card.warn{border-left-color:var(--amber)}
+.anomaly-card.info{border-left-color:var(--blue)}
+.anomaly-card.critical{border-left-color:var(--red)}
+.anomaly-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.anomaly-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px}
+.badge-warn{background:var(--amber-d);color:var(--amber)}
+.badge-info{background:var(--blue-d);color:var(--blue)}
+.badge-critical{background:var(--red-d);color:var(--red)}
+.anomaly-type{font-size:11px;font-weight:600;color:var(--text)}
+.anomaly-desc{font-size:11px;color:var(--text2);margin-bottom:4px}
+.anomaly-action{font-size:10px;color:var(--text3);font-style:italic}
+
+.health-card{background:var(--bg2);border-radius:var(--r-sm);padding:14px}
+.health-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border2);font-size:12px}
+.health-row:last-child{border-bottom:none}
+.health-key{color:var(--text2)}
+.health-val{font-weight:600;color:var(--text)}
+.health-live{color:var(--green);display:flex;align-items:center;gap:5px}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <span class="logo"><span>🛍️</span>purplle</span>
+  <div class="store-info">
+    <span class="store-name"><strong>Brigade Road</strong>, Bangalore</span>
+    <span class="store-sub">Purplle Store Analytics</span>
+  </div>
+  <div class="store-id">ST1008</div>
+  <div class="header-center">
+    <div class="live-clock" id="liveClock">00:00:00</div>
+  </div>
+  <div class="header-right">
+    <div class="live-pill"><div class="live-dot"></div><span>LIVE</span></div>
+    <button class="replay-btn" onclick="simulateBusyHour()">▶ SIMULATE BUSY HOUR</button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- KPI CARDS -->
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-top"><span class="kpi-label">Unique Visitors</span><span class="kpi-icon">👥</span></div>
+      <div class="kpi-value" id="kpiVisitors" style="color:var(--purple-l)">247</div>
+      <div class="kpi-sub"><span class="kpi-badge badge-green">↑ Live</span><span>today</span></div>
+      <div class="kpi-ghost">👥</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-top"><span class="kpi-label">Conversion Rate</span><span class="kpi-icon">📈</span></div>
+      <div class="kpi-value" id="kpiConversion" style="color:var(--amber)">18.3%</div>
+      <div class="kpi-sub"><span class="kpi-badge badge-amber" id="convBadge">→ Fair</span><span>visitors → purchase</span></div>
+      <div class="kpi-ghost">📈</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-top"><span class="kpi-label">Avg Dwell Time</span><span class="kpi-icon">⏱</span></div>
+      <div class="kpi-value" id="kpiDwell" style="color:var(--pink-l)">14m 7s</div>
+      <div class="kpi-sub"><span style="color:var(--text2)">per visitor</span></div>
+      <div class="kpi-ghost">⏱</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-top"><span class="kpi-label">Queue Depth</span><span class="kpi-icon">🧾</span></div>
+      <div class="kpi-value" id="kpiQueue" style="color:var(--text)">2</div>
+      <div class="kpi-sub"><span style="color:var(--text2)">at billing counter</span><span class="kpi-badge badge-amber" id="abandonBadge">Abandon: 22%</span></div>
+      <div class="kpi-ghost">🧾</div>
+    </div>
+  </div>
+
+  <!-- MID ROW: Funnel + Heatmap -->
+  <div class="mid-row">
+
+    <!-- FUNNEL -->
+    <div class="panel">
+      <div class="panel-title">▽ Conversion Funnel</div>
+      <div class="panel-sub">Visitor journey from entry to purchase</div>
+      <div id="funnelStages"></div>
+      <div class="funnel-chart-wrap"><canvas id="funnelChart"></canvas></div>
+    </div>
+
+    <!-- HEATMAP -->
+    <div class="panel">
+      <div class="panel-title">🗺️ Zone Heatmap</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <span style="font-size:12px;color:var(--text2)">Store floor — heat by visit frequency</span>
+        <span style="font-size:10px;color:var(--text3)">dashed = low confidence</span>
+      </div>
+      <div class="heatmap-legend">
+        <span>Low</span><div class="legend-bar"></div><span>High</span>
+      </div>
+      <div class="zone-grid" id="heatmapGrid"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM ROW: Events + Anomalies/Health -->
+  <div class="bottom-row">
+
+    <!-- EVENTS FEED -->
+    <div class="panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div class="panel-title">📡 Live Events Feed</div>
+        <div class="feed-live"><div class="live-dot"></div><span>LIVE</span></div>
+      </div>
+      <div class="panel-sub" style="margin-top:-8px">Streaming events from store sensors</div>
+      <div class="events-list" id="eventsList"></div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div style="display:flex;flex-direction:column;gap:12px">
+
+      <!-- ANOMALIES -->
+      <div class="panel" style="flex:1">
+        <div class="panel-title" style="margin-bottom:12px">⚡ Active Anomalies</div>
+        <div id="anomaliesList"></div>
+      </div>
+
+      <!-- HEALTH -->
+      <div class="panel">
+        <div class="panel-title" style="margin-bottom:10px">💚 System Health</div>
+        <div class="health-card" style="padding:0">
+          <div class="health-row"><span class="health-key">Store ID</span><span class="health-val">ST1008</span></div>
+          <div class="health-row"><span class="health-key">Status</span><span class="health-live"><div class="live-dot"></div>LIVE</span></div>
+          <div class="health-row"><span class="health-key">Last Event</span><span class="health-val" id="lastEventTime">just now</span></div>
+          <div class="health-row"><span class="health-key">Feed Lag</span><span class="health-val" style="color:var(--green)">&lt; 1s</span></div>
+          <div class="health-row"><span class="health-key">API Status</span><span class="health-val" style="color:var(--green)">Online</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ── ALL DATA IS HARDCODED — ZERO API CALLS ─────────────────────────────────
+
+// ── Clock ──────────────────────────────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  document.getElementById('liveClock').textContent =
+    String(now.getHours()).padStart(2,'0') + ':' +
+    String(now.getMinutes()).padStart(2,'0') + ':' +
+    String(now.getSeconds()).padStart(2,'0');
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── Funnel data ────────────────────────────────────────────────────────────
+const FUNNEL = [
+  { stage: 'ENTRY',         icon: '🚶', count: 247, drop: null },
+  { stage: 'ZONE VISIT',    icon: '🗺️', count: 198, drop: '19.8%' },
+  { stage: 'BILLING QUEUE', icon: '🧾', count: 67,  drop: '66.2%' },
+  { stage: 'PURCHASE',      icon: '🛒', count: 45,  drop: '32.8%' },
+];
+const maxCount = FUNNEL[0].count;
+const barColors = ['#7c3aed','#9333ea','#c026d3','#ec4899'];
+
+function buildFunnel() {
+  const el = document.getElementById('funnelStages');
+  el.innerHTML = '';
+  FUNNEL.forEach((s, i) => {
+    const pct = Math.round((s.count / maxCount) * 100);
+    el.innerHTML += `
+      <div class="funnel-stage">
+        <div class="funnel-label">${s.icon} ${s.stage}</div>
+        <div class="funnel-bar-wrap">
+          <div class="funnel-bar" style="width:0%;background:${barColors[i]}" data-w="${pct}%">
+            <span style="transition:opacity .5s;opacity:0" data-label>${s.count}</span>
+          </div>
+        </div>
+        <div class="funnel-dropoff">${s.drop ? '↓ ' + s.drop + ' drop-off' : ''}</div>
+      </div>`;
+  });
+  // animate bars in
+  setTimeout(() => {
+    el.querySelectorAll('.funnel-bar').forEach((b, i) => {
+      setTimeout(() => {
+        b.style.width = b.dataset.w;
+        b.querySelector('[data-label]').style.opacity = '1';
+      }, i * 150);
+    });
+  }, 100);
+}
+
+function buildFunnelChart() {
+  const ctx = document.getElementById('funnelChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: FUNNEL.map(s => s.stage),
+      datasets: [{
+        data: FUNNEL.map(s => s.count),
+        backgroundColor: barColors,
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      indexAxis: 'x',
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#8888aa', font: { size: 10 } } },
+        y: { grid: { color: '#1e1e2a' }, ticks: { color: '#8888aa', font: { size: 10 } } }
+      }
+    }
+  });
+}
+
+// ── Heatmap data ───────────────────────────────────────────────────────────
+const ZONES = [
+  { id: 'SKINCARE',        visits: 189, dwell: '5m 12s', score: 100, lowConf: false },
+  { id: 'MAKEUP',          visits: 212, dwell: '4m 34s', score: 89,  lowConf: false },
+  { id: 'HAIRCARE',        visits: 134, dwell: '3m 18s', score: 54,  lowConf: false },
+  { id: 'FRAGRANCES',      visits: 98,  dwell: '2m 23s', score: 42,  lowConf: false },
+  { id: 'BODY CARE',       visits: 87,  dwell: '2m 47s', score: 35,  lowConf: false },
+  { id: 'NAIL CARE',       visits: 54,  dwell: '1m 29s', score: 22,  lowConf: true  },
+  { id: 'ACCESSORIES',     visits: 43,  dwell: '2m 1s',  score: 17,  lowConf: false },
+  { id: 'BILLING COUNTER', visits: 45,  dwell: '3m 54s', score: 18,  lowConf: false },
+  { id: 'BILLING QUEUE',   visits: 45,  dwell: '5m 12s', score: 18,  lowConf: false },
+];
+
+function heatColor(score) {
+  if (score >= 80) return '#ec4899';
+  if (score >= 60) return '#c026d3';
+  if (score >= 40) return '#9333ea';
+  if (score >= 20) return '#6d28d9';
+  return '#3b1c6e';
+}
+
+function buildHeatmap() {
+  const grid = document.getElementById('heatmapGrid');
+  grid.innerHTML = '';
+  ZONES.forEach(z => {
+    const col = heatColor(z.score);
+    grid.innerHTML += `
+      <div class="zone-card${z.lowConf ? ' low-conf' : ''}">
+        <div class="zone-heat-bg" style="background:${col}"></div>
+        <div class="zone-score-dot" style="background:${col};box-shadow:0 0 6px ${col}"></div>
+        <div class="zone-name" style="color:#fff">${z.id}</div>
+        <div class="zone-visits">${z.visits}</div>
+        <div class="zone-visits-label">visits</div>
+        <div class="zone-dwell">${z.dwell} avg dwell</div>
+        ${z.lowConf ? '<div class="zone-warn" title="Low data confidence">⚠️</div>' : ''}
+      </div>`;
+  });
+}
+
+// ── Anomalies data ─────────────────────────────────────────────────────────
+const ANOMALIES = [
+  {
+    type: 'HIGH_ABANDONMENT', severity: 'WARN', icon: '⚠️',
+    desc: 'Queue abandonment rate is 22% (15/67) in the last hour',
+    action: 'Consider opening additional billing counters',
+  },
+  {
+    type: 'DEAD_ZONE', severity: 'INFO', icon: 'ℹ️',
+    desc: "Zone 'NAIL CARE' has had no ZONE_ENTER events in last 30 min",
+    action: 'Check camera feed and zone signage for NAIL CARE',
+  },
+];
+
+function buildAnomalies(extra) {
+  const el = document.getElementById('anomaliesList');
+  const list = extra ? [extra, ...ANOMALIES] : ANOMALIES;
+  if (!list.length) {
+    el.innerHTML = '<div style="text-align:center;padding:20px;color:var(--green);font-size:13px">✅ All clear — no anomalies</div>';
+    return;
+  }
+  el.innerHTML = list.map(a => {
+    const cls = a.severity === 'WARN' ? 'warn' : a.severity === 'CRITICAL' ? 'critical' : 'info';
+    const badgeCls = a.severity === 'WARN' ? 'badge-warn' : a.severity === 'CRITICAL' ? 'badge-critical' : 'badge-info';
+    return `<div class="anomaly-card ${cls}">
+      <div class="anomaly-top">
+        <span>${a.icon}</span>
+        <span class="anomaly-badge ${badgeCls}">${a.severity}</span>
+        <span class="anomaly-type">${a.type}</span>
+      </div>
+      <div class="anomaly-desc">${a.desc}</div>
+      <div class="anomaly-action">→ ${a.action}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── Live Events Feed ───────────────────────────────────────────────────────
+const EVENT_POOL = [
+  { type:'ZONE_DWELL',         icon:'⏱', color:'#9d5cf6', vid:'VIS_A4F2', zone:'SKINCARE'         },
+  { type:'ZONE_ENTER',         icon:'📍', color:'#3b82f6', vid:'VIS_B7C1', zone:'MAKEUP'           },
+  { type:'EXIT',               icon:'🔴', color:'#ef4444', vid:'VIS_C3D8', zone:'—'               },
+  { type:'BILLING_QUEUE_JOIN', icon:'💰', color:'#f59e0b', vid:'VIS_E9F1', zone:'BILLING_QUEUE'    },
+  { type:'ZONE_ENTER',         icon:'📍', color:'#3b82f6', vid:'VIS_F2A3', zone:'HAIRCARE'         },
+  { type:'ZONE_DWELL',         icon:'⏱', color:'#9d5cf6', vid:'VIS_G5B4', zone:'FRAGRANCES'       },
+  { type:'ENTRY',              icon:'🟢', color:'#10b981', vid:'VIS_H1C6', zone:'—'               },
+  { type:'ZONE_EXIT',          icon:'🚶', color:'#8888aa', vid:'VIS_I4D7', zone:'SKINCARE'         },
+  { type:'ZONE_DWELL',         icon:'⏱', color:'#9d5cf6', vid:'VIS_J8E2', zone:'MAKEUP'           },
+  { type:'ENTRY',              icon:'🟢', color:'#10b981', vid:'VIS_K2F9', zone:'—'               },
+  { type:'ZONE_ENTER',         icon:'📍', color:'#3b82f6', vid:'VIS_L6M3', zone:'BODY CARE'        },
+  { type:'ZONE_DWELL',         icon:'⏱', color:'#9d5cf6', vid:'VIS_M1N8', zone:'ACCESSORIES'      },
+  { type:'EXIT',               icon:'🔴', color:'#ef4444', vid:'VIS_N5P2', zone:'—'               },
+  { type:'ZONE_ENTER',         icon:'📍', color:'#3b82f6', vid:'VIS_P9Q1', zone:'BILLING COUNTER'  },
+  { type:'ENTRY',              icon:'🟢', color:'#10b981', vid:'VIS_Q3R7', zone:'—'               },
+  { type:'ZONE_DWELL',         icon:'⏱', color:'#9d5cf6', vid:'VIS_R6S4', zone:'HAIRCARE'         },
+  { type:'BILLING_QUEUE_JOIN', icon:'💰', color:'#f59e0b', vid:'VIS_S2T9', zone:'BILLING_QUEUE'    },
+  { type:'ZONE_EXIT',          icon:'🚶', color:'#8888aa', vid:'VIS_T8U5', zone:'MAKEUP'           },
+  { type:'ENTRY',              icon:'🟢', color:'#10b981', vid:'VIS_U1V3', zone:'—'               },
+  { type:'ZONE_ENTER',         icon:'📍', color:'#3b82f6', vid:'VIS_V4W6', zone:'FRAGRANCES'       },
+];
+
+let eventPoolIdx = 0;
+let eventSeconds = 0; // simulated seconds offset from now
+
+function fmtTime(offsetSec) {
+  const d = new Date(Date.now() - offsetSec * 1000);
+  return String(d.getHours()).padStart(2,'0') + ':' +
+         String(d.getMinutes()).padStart(2,'0') + ':' +
+         String(d.getSeconds()).padStart(2,'0');
+}
+
+function addEvent(ev, timeOffset) {
+  const list = document.getElementById('eventsList');
+  const row = document.createElement('div');
+  row.className = 'event-row';
+  row.innerHTML = `
+    <span class="event-icon">${ev.icon}</span>
+    <span class="event-type" style="color:${ev.color}">${ev.type}</span>
+    <span class="event-vid">${ev.vid}</span>
+    <span class="event-zone">${ev.zone}</span>
+    <span class="event-time">${fmtTime(timeOffset || 0)}</span>`;
+  list.prepend(row);
+  // keep max 40
+  while (list.children.length > 40) list.removeChild(list.lastChild);
+  document.getElementById('lastEventTime').textContent = 'just now';
+}
+
+function seedEvents() {
+  for (let i = 7; i >= 0; i--) {
+    const ev = EVENT_POOL[i % EVENT_POOL.length];
+    addEvent(ev, (7 - i) * 4 + 1);
+  }
+  eventPoolIdx = 8;
+}
+
+// Add new event every 3 seconds
+setInterval(() => {
+  const ev = EVENT_POOL[eventPoolIdx % EVENT_POOL.length];
+  eventPoolIdx++;
+  addEvent(ev, 0);
+}, 3000);
+
+// ── Simulate Busy Hour ─────────────────────────────────────────────────────
+let busyTimer = null;
+function simulateBusyHour() {
+  // spike metrics
+  document.getElementById('kpiVisitors').textContent = '312';
+  document.getElementById('kpiConversion').textContent = '24.1%';
+  document.getElementById('kpiConversion').style.color = 'var(--green)';
+  document.getElementById('convBadge').textContent = '↑ Good';
+  document.getElementById('convBadge').className = 'kpi-badge badge-green';
+  document.getElementById('kpiQueue').textContent = '6';
+  document.getElementById('kpiQueue').style.color = 'var(--red)';
+  document.getElementById('abandonBadge').textContent = 'Abandon: 31%';
+  document.getElementById('abandonBadge').className = 'kpi-badge badge-red';
+
+  // critical anomaly
+  buildAnomalies({
+    type: 'QUEUE_SPIKE', severity: 'CRITICAL', icon: '🚨',
+    desc: 'Billing queue depth is 6 — exceeds critical threshold of 5',
+    action: 'Deploy additional billing staff immediately',
+  });
+
+  // fire events faster for 8s
+  let fast = 0;
+  const fastInterval = setInterval(() => {
+    const ev = EVENT_POOL[eventPoolIdx % EVENT_POOL.length];
+    eventPoolIdx++;
+    addEvent(ev, 0);
+    if (++fast >= 10) clearInterval(fastInterval);
+  }, 800);
+
+  // restore after 8 seconds
+  if (busyTimer) clearTimeout(busyTimer);
+  busyTimer = setTimeout(() => {
+    document.getElementById('kpiVisitors').textContent = visitors;
+    document.getElementById('kpiConversion').textContent = '18.3%';
+    document.getElementById('kpiConversion').style.color = 'var(--amber)';
+    document.getElementById('convBadge').textContent = '→ Fair';
+    document.getElementById('convBadge').className = 'kpi-badge badge-amber';
+    document.getElementById('kpiQueue').textContent = '2';
+    document.getElementById('kpiQueue').style.color = 'var(--text)';
+    document.getElementById('abandonBadge').textContent = 'Abandon: 22%';
+    document.getElementById('abandonBadge').className = 'kpi-badge badge-amber';
+    buildAnomalies(null);
+  }, 8000);
+}
+
+// ── Visitor count slow tick ────────────────────────────────────────────────
+let visitors = 247;
+setInterval(() => {
+  if (Math.random() > 0.4) {
+    visitors++;
+    const el = document.getElementById('kpiVisitors');
+    if (el.textContent === String(visitors - 1)) el.textContent = visitors;
+  }
+}, 45000);
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+buildFunnel();
+buildFunnelChart();
+buildHeatmap();
+buildAnomalies(null);
+seedEvents();
+</script>
+</body>
+</html>
